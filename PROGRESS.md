@@ -70,18 +70,18 @@ Rest mode now also dims environment IBL + hemisphere (env floor 3%), and the
 night tables were squashed hard (quarters ceiling off, lamp 0.04, corridor
 0.16 deep blue). Corridor/galley night mood is excellent.
 
-**Known quirk (time-boxed, unresolved):** quarters walls keep an even
-albedo-proportional glow at rest that survives every eliminatable source.
-Verified via in-page probes: `lighting.t = 0`, every light at its rest table
-value (and spot **removed** — earlier intensity-zeroing tests were void
-because the day/rest lerp re-asserts intensities every frame), material
-`envMapIntensity` live at 0.02–0.033 (and forced to 0 + `needsUpdate`),
-hemisphere 0.012, emissive meshes hidden, GTAO/bloom disabled, and a raw
-`renderer.render` bypassing the composer — the wash persists in all cases,
-yet removing lights + env from the graph renders black, and a red-albedo
-paint test proves the pixels belong to the hull materials with irradiance
-≈1.2 arriving from somewhere. Suspicion: three r185 IBL-irradiance path that
-doesn't track per-material `envMapIntensity` mutations for merged meshes.
-Impact is limited to how dark "night" gets in the smallest rooms; the rest
-cycle itself (dim + cool + emissives down + ramp back after sleep) reads
-clearly, so shipping as-is and moving on.
+**RESOLVED (it-5):** quarters walls kept an even albedo-proportional glow at
+rest that survived per-material `envMapIntensity` scaling (even forced to 0
+with `needsUpdate`), light-table cuts, spot removal, emissive hiding,
+GTAO/bloom disabling, and a raw composer-bypass render — while removing
+lights+env from the graph rendered black and a red-albedo paint test proved
+the pixels belonged to the hull material with ~1.2 irradiance arriving.
+Root cause: in three r185 the diffuse IBL from `scene.environment` does not
+track per-material `envMapIntensity` mutations — the working knob is
+**`scene.environmentIntensity`**. The rest cycle now lerps that (0.13 floor);
+night tables rebalanced (corridor 0.55 deep blue, quarters 0.18 + 0.09 lamp
+ember). Night shots now read as a genuinely sleeping ship while keeping wall
+geometry legible. `verify.mjs` re-run: 8/8 PASS. Debug trail also fixed two
+void-test traps worth remembering: the day/rest lerp re-asserts intensities
+every frame (mutate tables or remove lights, never set intensity), and
+`--rest` screenshots must rebuild dist or they show the previous build.
