@@ -381,10 +381,11 @@ export function buildShip(scene) {
     kit.box(M.metal, 2.26, 0.1, 0.13, 0, 1.04, -7.06, { rx: rake });
     kit.box(M.hullB, 2.4, 0.05, 0.4, 0, 2.37, -7.18, { rx: 0.12 });
   }
-  // exterior nose visible through the glass
-  kit.box(M.metalDark, 2.9, 0.16, 1.7, 0, 0.72, -8.0, { rx: -0.42 });
-  kit.box(M.metalDark, 2.4, 0.14, 1.3, 0, 0.30, -8.6, { rx: -0.28 });
-  kit.box(M.hullB, 1.4, 0.1, 0.9, 0, 0.95, -7.75, { rx: -0.45 });
+  // exterior nose visible through the glass (kept low + steep so it reads
+  // as hull falling away, not floating plates)
+  kit.box(M.metalDark, 2.9, 0.16, 1.7, 0, 0.62, -8.05, { rx: -0.5 });
+  kit.box(M.metalDark, 2.4, 0.14, 1.3, 0, 0.18, -8.65, { rx: -0.3 });
+  kit.box(M.metalDark, 1.4, 0.1, 0.9, 0, 0.85, -7.78, { rx: -0.52 });
   kit.cyl(M.metal, 0.02, 0.02, 0.7, 6, 0.8, 1.15, -8.3, { rx: 0.3 });
   kit.cyl(M.metal, 0.015, 0.015, 0.5, 6, -0.9, 1.05, -8.2, { rx: 0.2, rz: 0.2 });
 

@@ -277,7 +277,10 @@ export function buildSpace(scene) {
   planet.position.set(-620, 130, -1450);
   planetGroup.add(planet);
   root.add(planetGroup);
-  for (const m of planetMats) m.uniforms.uSunDir.value.copy(sunDir);
+  // light the planet by its actual direction to the sun (it sits well
+  // off-axis, so the origin-based direction gets the terminator wrong)
+  const sunDirPlanet = sunPos.clone().sub(planet.position).normalize();
+  for (const m of planetMats) m.uniforms.uSunDir.value.copy(sunDirPlanet);
 
   // a small moon
   const moonMat = new THREE.MeshStandardMaterial({ color: 0x9a948c, roughness: 0.95, fog: false });
@@ -287,7 +290,7 @@ export function buildSpace(scene) {
   // a real directional light for the moon would leak into the interior, so
   // bake its sun side into the material instead
   moonMat.onBeforeCompile = (sh) => {
-    sh.uniforms.uSunDir = { value: sunDir };
+    sh.uniforms.uSunDir = { value: sunDirPlanet };
     sh.fragmentShader = sh.fragmentShader
       .replace('#include <common>', '#include <common>\nuniform vec3 uSunDir;varying vec3 vWN;')
       .replace('#include <lights_fragment_begin>',

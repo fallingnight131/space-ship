@@ -136,6 +136,16 @@ window.__demo = {
     const item = ship.interactables.find((i) => i.id === id);
     if (item) interactions.run(item);
   },
+  hoverLabel: () => (interactions.hover ? interactions.hover.label : null),
+  lightT: () => ship.lighting.t,
+  toastText: () => document.getElementById('toast').textContent,
+  forceHoverCheck() {
+    // interactions normally require pointer lock; emulate for the harness
+    player.locked = true;
+    interactions.update(0.016);
+    player.locked = false;
+    return this.hoverLabel();
+  },
 };
 // flag ready once shaders have compiled and a few frames have rendered
 setTimeout(() => {

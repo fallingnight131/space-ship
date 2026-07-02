@@ -23,7 +23,7 @@ const SHOTS = [
   ['galley', 1.75, 1.7, 2.45, 3.75, 0.85, 4.4],
   ['bathroom', -1.75, 1.7, 6.7, -2.6, 1.0, 5.8],
   ['porthole', -0.35, 1.55, -1.5, -3.0, 1.5, -1.5],
-  ['planet-close', -0.2, 1.7, -5.2, -6.0, 2.2, -14],
+  ['planet-close', 0.75, 1.62, -5.35, -3.4, 2.5, -14.5],
 ];
 
 function log(s) { process.stdout.write(`[shot] ${s}\n`); }
