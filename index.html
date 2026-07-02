@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SS VAGRANT — deck walk</title>
+  <style>
+    :root {
+      --teal: #7de8dc;
+      --teal-dim: #4da89f;
+      --orange: #f08a3c;
+      --ink: #0a0e12;
+    }
+    html, body { margin: 0; padding: 0; overflow: hidden; background: #000; height: 100%; }
+    canvas { display: block; }
+    #app { position: fixed; inset: 0; }
+
+    .hud {
+      position: fixed; inset: 0; pointer-events: none;
+      font-family: "SF Mono", "Menlo", "Consolas", monospace;
+      color: var(--teal);
+      text-shadow: 0 0 6px rgba(60, 220, 200, 0.45), 0 0 1px rgba(60, 220, 200, 0.9);
+      user-select: none;
+    }
+
+    #crosshair {
+      position: absolute; left: 50%; top: 50%;
+      width: 4px; height: 4px; margin: -2px 0 0 -2px;
+      background: rgba(190, 245, 238, 0.9);
+      border-radius: 50%;
+      box-shadow: 0 0 5px rgba(125, 232, 220, 0.8);
+      transition: transform 0.12s ease, background 0.12s ease;
+    }
+    #crosshair.hot { transform: scale(1.9); background: var(--orange); box-shadow: 0 0 8px rgba(240,138,60,0.9); }
+
+    #prompt {
+      position: absolute; left: 50%; top: 58%; transform: translateX(-50%);
+      padding: 7px 14px; font-size: 13px; letter-spacing: 2px;
+      background: rgba(8, 14, 18, 0.72);
+      border: 1px solid rgba(125, 232, 220, 0.35);
+      border-radius: 3px;
+      opacity: 0; transition: opacity 0.15s ease;
+      white-space: nowrap;
+    }
+    #prompt .key {
+      display: inline-block; padding: 1px 7px; margin-right: 9px;
+      border: 1px solid var(--orange); border-radius: 3px;
+      color: var(--orange); font-weight: bold;
+    }
+    #prompt.on { opacity: 1; }
+
+    #status {
+      position: absolute; left: 22px; bottom: 18px;
+      font-size: 12px; letter-spacing: 1.6px; line-height: 1.9;
+    }
+    #status .dim { color: var(--teal-dim); }
+    #status .amber { color: var(--orange); text-shadow: 0 0 6px rgba(240,138,60,0.45); }
+
+    #toast {
+      position: absolute; left: 50%; bottom: 17%; transform: translateX(-50%);
+      font-size: 15px; letter-spacing: 3px; color: #ffe8c8;
+      text-shadow: 0 0 10px rgba(255, 190, 110, 0.55);
+      opacity: 0; transition: opacity 0.5s ease;
+      white-space: nowrap;
+    }
+    #toast.on { opacity: 1; }
+
+    #fade {
+      position: fixed; inset: 0; background: #000; opacity: 1;
+      pointer-events: none; transition: opacity 1s ease;
+    }
+
+    #boot {
+      position: fixed; inset: 0; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 18px;
+      background: radial-gradient(ellipse at center, rgba(10,16,22,0.55) 0%, rgba(4,7,10,0.88) 100%);
+      cursor: pointer; pointer-events: auto;
+      transition: opacity 0.4s ease;
+    }
+    #boot.off { opacity: 0; pointer-events: none; }
+    #boot h1 {
+      margin: 0; font-size: 26px; letter-spacing: 10px; font-weight: 500;
+      color: #e8e4da; text-shadow: 0 0 18px rgba(125,232,220,0.35);
+    }
+    #boot .sub { font-size: 12px; letter-spacing: 4px; color: var(--teal-dim); }
+    #boot .go {
+      margin-top: 12px; padding: 10px 26px; font-size: 13px; letter-spacing: 4px;
+      color: var(--orange); border: 1px solid rgba(240,138,60,0.6); border-radius: 3px;
+      animation: pulse 2.2s ease-in-out infinite;
+    }
+    #boot .keys { font-size: 11px; letter-spacing: 2px; color: #5d6b72; margin-top: 6px; }
+    @keyframes pulse { 0%,100% { opacity: 0.55; } 50% { opacity: 1; } }
+  </style>
+</head>
+<body>
+  <div id="app"></div>
+  <div class="hud">
+    <div id="crosshair"></div>
+    <div id="prompt"><span class="key">E</span><span id="prompt-text">SLEEP</span></div>
+    <div id="status"></div>
+    <div id="toast"></div>
+  </div>
+  <div id="fade"></div>
+  <div id="boot">
+    <h1>SS VAGRANT</h1>
+    <div class="sub">LIGHT FREIGHTER &mdash; DECK A &mdash; CRUISE CONFIG</div>
+    <div class="go">CLICK TO BOARD</div>
+    <div class="keys">WASD MOVE &nbsp;&middot;&nbsp; MOUSE LOOK &nbsp;&middot;&nbsp; E INTERACT &nbsp;&middot;&nbsp; ESC RELEASE</div>
+  </div>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
