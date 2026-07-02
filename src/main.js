@@ -136,6 +136,8 @@ window.__demo = {
     const item = ship.interactables.find((i) => i.id === id);
     if (item) interactions.run(item);
   },
+  scene,
+  post,
   hoverLabel: () => (interactions.hover ? interactions.hover.label : null),
   lightT: () => ship.lighting.t,
   toastText: () => document.getElementById('toast').textContent,

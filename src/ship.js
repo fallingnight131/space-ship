@@ -254,7 +254,7 @@ export function buildShip(scene) {
   for (const z of [-1.4, 3.1, 7.6]) {
     kit.cyl(M.metalDark, 0.1, 0.12, 0.05, 12, 0.5, CH2 - 0.025, z);
     kit.cyl(M.stripWarm, 0.075, 0.075, 0.02, 12, 0.5, CH2 - 0.056, z);
-    addLight(new THREE.PointLight(0xffc9a0, 5, 7, 2), { i: 5, c: 0xffc9a0 }, { i: 0.9, c: 0x5a6fa8 })
+    addLight(new THREE.PointLight(0xffc9a0, 5, 7, 2), { i: 5, c: 0xffc9a0 }, { i: 0.16, c: 0x3d4f86 })
       .position.set(0.4, CH2 - 0.3, z);
   }
 
@@ -564,7 +564,7 @@ export function buildShip(scene) {
   // reading lamp
   kit.box(M.metalDark, 0.1, 0.05, 0.14, -4.06, 1.28, 1.05);
   kit.box(M.stripWarm, 0.07, 0.028, 0.1, -4.01, 1.26, 1.05);
-  addLight(new THREE.PointLight(0xffb070, 1.6, 3.5, 2), { i: 1.6, c: 0xffb070 }, { i: 0.25, c: 0xffb070 })
+  addLight(new THREE.PointLight(0xffb070, 1.6, 3.5, 2), { i: 1.6, c: 0xffb070 }, { i: 0.04, c: 0xffb070 })
     .position.set(-3.85, 1.2, 1.1);
 
   // lockers
@@ -596,7 +596,7 @@ export function buildShip(scene) {
   // ceiling light
   kit.box(M.metalDark, 0.9, 0.04, 0.6, -2.65, Q.h - 0.02, 2.5);
   kit.box(M.stripWarm, 0.8, 0.02, 0.5, -2.65, Q.h - 0.048, 2.5);
-  addLight(new THREE.PointLight(0xffe0c0, 3.4, 6, 2), { i: 3.4, c: 0xffe0c0 }, { i: 0.3, c: 0x4a5f8a })
+  addLight(new THREE.PointLight(0xffe0c0, 3.4, 6, 2), { i: 3.4, c: 0xffe0c0 }, { i: 0.0, c: 0x4a5f8a })
     .position.set(-2.65, Q.h - 0.35, 2.5);
   decal(makeLabel('CREW QTRS', { w: 280, h: 52 }), 0.4, 0.075, -CW + 0.02, 2.24, 1.175, { ry: Math.PI / 2 });
 
@@ -664,7 +664,7 @@ export function buildShip(scene) {
     kit.box(M.metal, 0.014, 0.02, 0.2, 3.69, 1.78, 2.62 + i * 0.98);
   }
   kit.box(M.stripWarm, 0.05, 0.025, 2.9, 3.76, 1.67, 3.6);
-  addLight(new THREE.PointLight(0xffc890, 1.5, 3, 2), { i: 1.5, c: 0xffc890 }, { i: 0.5, c: 0xffc890 })
+  addLight(new THREE.PointLight(0xffc890, 1.5, 3, 2), { i: 1.5, c: 0xffc890 }, { i: 0.12, c: 0xffc890 })
     .position.set(3.7, 1.4, 3.6);
   // fridge / cryo unit
   kit.box(M.metalDark, 0.62, 1.86, 0.62, 3.8, 0.93, 5.45);
@@ -709,7 +709,7 @@ export function buildShip(scene) {
   kit.box(M.metalDark, 0.04, 0.43, 0.58, 1.15 + WT + 0.012, 1.5, 4.6);
   kit.box(M.metalDark, 0.9, 0.04, 0.6, 2.5, G.h - 0.02, 3.7);
   kit.box(M.stripWarm, 0.8, 0.02, 0.5, 2.5, G.h - 0.048, 3.7);
-  addLight(new THREE.PointLight(0xfff0dc, 4.2, 6.5, 2), { i: 4.2, c: 0xfff0dc }, { i: 0.55, c: 0x53628f })
+  addLight(new THREE.PointLight(0xfff0dc, 4.2, 6.5, 2), { i: 4.2, c: 0xfff0dc }, { i: 0.08, c: 0x53628f })
     .position.set(2.5, G.h - 0.35, 3.7);
   decal(makeLabel('GALLEY', { w: 256, h: 56 }), 0.42, 0.09, CW - 0.02, 2.24, 2.925, { ry: -Math.PI / 2 });
 
@@ -766,7 +766,7 @@ export function buildShip(scene) {
     kit.box(M.metal, 0.5, 0.64, 0.035, -2.35, 1.52, 5.425);
   }
   kit.box(M.lampWhite, 0.4, 0.035, 0.05, -2.35, 1.9, 5.47);
-  addLight(new THREE.PointLight(0xdcecff, 1.3, 3.6, 2), { i: 1.3, c: 0xdcecff }, { i: 0.6, c: 0xdcecff })
+  addLight(new THREE.PointLight(0xdcecff, 1.3, 3.6, 2), { i: 1.3, c: 0xdcecff }, { i: 0.12, c: 0xdcecff })
     .position.set(-2.25, 2.05, 6.5);
   // teal trim band around the room
   kit.box(M.teal, 0.02, 0.06, B.z1 - B.z0 - 0.1, B.x0 + 0.07, 1.06, (B.z0 + B.z1) / 2);
@@ -953,6 +953,11 @@ export function buildShip(scene) {
   // ================================================================
   // lighting mode system (day <-> rest cycle)
   // ================================================================
+  // environment IBL brightens everything regardless of point lights, so the
+  // rest cycle must dim it too
+  const envMats = Object.values(M).filter((m) => m.isMeshStandardMaterial && m.envMapIntensity > 0);
+  for (const m of envMats) m.userData.envBase = m.envMapIntensity;
+
   const lighting = {
     mode: 'day', t: 1, speed: 1,
     hemi: null,
@@ -974,7 +979,8 @@ export function buildShip(scene) {
       for (const E of emisModes) {
         E.mat.emissiveIntensity = E.rest + (E.day - E.rest) * t;
       }
-      if (this.hemi) this.hemi.intensity = 0.1 + 0.22 * t;
+      for (const m of envMats) m.envMapIntensity = m.userData.envBase * (0.03 + 0.97 * t);
+      if (this.hemi) this.hemi.intensity = 0.012 + 0.308 * t;
     },
   };
 
