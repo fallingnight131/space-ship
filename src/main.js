@@ -113,6 +113,9 @@ window.addEventListener('resize', () => {
 // ------------------------------------------------------------ debug hooks ----
 const gl = renderer.getContext();
 const dbgInfo = gl.getExtension('WEBGL_debug_renderer_info');
+// log which GPU the browser picked (renderer requests 'high-performance',
+// so dual-GPU machines should report the discrete card here)
+if (dbgInfo) console.info('[vagrant] GPU:', gl.getParameter(dbgInfo.UNMASKED_RENDERER_WEBGL));
 window.__demo = {
   ready: false,
   gl: dbgInfo ? gl.getParameter(dbgInfo.UNMASKED_RENDERER_WEBGL) : 'unknown',
@@ -138,6 +141,7 @@ window.__demo = {
   },
   scene,
   post,
+  player,
   hoverLabel: () => (interactions.hover ? interactions.hover.label : null),
   lightT: () => ship.lighting.t,
   toastText: () => document.getElementById('toast').textContent,

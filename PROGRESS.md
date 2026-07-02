@@ -85,3 +85,23 @@ geometry legible. `verify.mjs` re-run: 8/8 PASS. Debug trail also fixed two
 void-test traps worth remembering: the day/rest lerp re-asserts intensities
 every frame (mutate tables or remove lights, never set intensity), and
 `--rest` screenshots must rebuild dist or they show the previous build.
+
+### it-6 — ISSUE.md fixes: strafe direction, z-fighting, Windows, GPU (2026-07-03)
+
+- **A/D inverted** (user report, confirmed by math): the strafe terms in the
+  movement vector had flipped signs — right is `(cos yaw, 0, -sin yaw)`.
+  Added W/A/D direction checks to `verify.mjs` (11/11 PASS).
+- **Wall flicker = coplanar z-fighting**, found by static geometry audit:
+  room divider walls ended exactly on the corridor wall's inner-face plane
+  (six 0.12 m stripes); above-door fillers' ends coplanar with divider faces;
+  corridor chamfers/ceiling/kicks/wall-ends flush with the aft bulkhead plane;
+  cockpit side-wall window strips overlapped the full-height segments in the
+  same plane by 2–7.5 cm; grate rails 1 mm from bar tops. All ends now bury
+  into the neighbouring volume (or butt exactly); front-wall side strips also
+  widened 2 cm to close corner slits. No visual regression, 60 fps.
+- **Windows support**: new `tools/common.mjs` — per-platform Chrome/Edge/
+  Chromium discovery (`CHROME_PATH` override), plain child-process kill
+  instead of POSIX process groups, `--use-angle=metal` only on macOS.
+- **GPU selection**: renderer already requests `high-performance`; now logs
+  `[vagrant] GPU: …` at boot; harness passes `--force_high_performance_gpu`
+  on Windows; README documents the Windows graphics-settings fallback.

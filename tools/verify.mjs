@@ -1,33 +1,19 @@
 #!/usr/bin/env node
-// verify.mjs — functional check of the three interactions + rest cycle.
-import { spawn, execSync } from 'node:child_process';
+// verify.mjs — functional check: movement directions, the three
+// interactions, and the rest cycle.
+import { execSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import puppeteer from 'puppeteer';
+import { launchBrowser, startPreview } from './common.mjs';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const PORT = 5198;
 const skipBuild = process.argv.includes('--skip-build');
 
 if (!skipBuild) execSync('npx vite build', { cwd: ROOT, stdio: 'inherit' });
-const server = spawn(process.execPath, [`${ROOT}node_modules/vite/bin/vite.js`, 'preview', '--port', String(PORT), '--strictPort'], {
-  cwd: ROOT, stdio: 'pipe', detached: true,
-});
-const kill = () => { try { process.kill(-server.pid, 'SIGTERM'); } catch { /* gone */ } };
-process.on('exit', kill);
+const preview = startPreview(ROOT, PORT);
+await preview.ready;
 
-await new Promise((res, rej) => {
-  let n = 0;
-  const t = setInterval(async () => {
-    try { const r = await fetch(`http://localhost:${PORT}/`); if (r.ok) { clearInterval(t); res(); } }
-    catch { if (++n > 60) { clearInterval(t); rej(new Error('no server')); } }
-  }, 250);
-});
-
-const browser = await puppeteer.launch({
-  headless: true,
-  executablePath: '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
-  args: ['--enable-gpu', '--use-angle=metal', '--window-size=1300,760'],
-});
+const browser = await launchBrowser();
 const page = await browser.newPage();
 await page.setViewport({ width: 1280, height: 720 });
 page.on('pageerror', (e) => console.log(`PAGE ERROR: ${e.message}`));
@@ -39,6 +25,28 @@ const check = (name, ok, extra = '') => {
   results.push({ name, ok });
   console.log(`  ${ok ? 'PASS' : 'FAIL'}  ${name}${extra ? '  (' + extra + ')' : ''}`);
 };
+
+// 0. movement directions: stand mid-corridor facing the cockpit (-Z);
+//    W must decrease z, D must increase x (starboard)
+async function moveDelta(key, ms = 450) {
+  return page.evaluate(async (k, dur) => {
+    const p = window.__demo.player;
+    p.setPose(0, 1.7, 5.5, 0, 1.7, -3);
+    p.locked = true; p.enabled = true;
+    p.keys.add(k);
+    const before = [p.pos.x, p.pos.z];
+    await new Promise((r) => setTimeout(r, dur));
+    p.keys.delete(k);
+    p.locked = false;
+    return [p.pos.x - before[0], p.pos.z - before[1]];
+  }, key, ms);
+}
+const [, dzW] = await moveDelta('KeyW');
+check('W moves forward (-z)', dzW < -0.3, `dz=${dzW.toFixed(2)}`);
+const [dxD] = await moveDelta('KeyD');
+check('D strafes right (+x)', dxD > 0.3, `dx=${dxD.toFixed(2)}`);
+const [dxA] = await moveDelta('KeyA');
+check('A strafes left (-x)', dxA < -0.3, `dx=${dxA.toFixed(2)}`);
 
 // 1. hover prompts at each interactable
 const hovers = [
@@ -78,7 +86,7 @@ const bathToast = await page.evaluate('window.__demo.toastText()');
 check('refresh toast', /REFRESHED/.test(bathToast), bathToast);
 
 await browser.close();
-kill();
+preview.stop();
 const fails = results.filter((r) => !r.ok).length;
-console.log(fails ? `\n${fails} FAILURES` : '\nall interactions verified');
+console.log(fails ? `\n${fails} FAILURES` : '\nall checks verified');
 process.exit(fails ? 1 : 0);

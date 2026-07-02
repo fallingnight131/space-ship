@@ -13,15 +13,32 @@ npm run dev        # then open http://localhost:5173 and click to board
 
 WASD move · mouse look · **E** interact (bed / galley cooktop / bathroom sink) · ESC releases the pointer.
 
+## Windows / Linux
+
+Everything runs cross-platform. `npm install` may try to download puppeteer's
+own Chromium; if that fails (or to skip it), use
+`PUPPETEER_SKIP_DOWNLOAD=1 npm install` — the tools auto-detect an installed
+Chrome, Edge or Chromium (override with the `CHROME_PATH` env var).
+
+## GPU
+
+The renderer requests the high-performance GPU
+(`powerPreference: 'high-performance'`), so dual-GPU laptops should pick the
+discrete card automatically — the chosen GPU is logged to the console as
+`[vagrant] GPU: …` at boot. If Windows still assigns the integrated GPU,
+set your browser to "High performance" under
+*Settings → System → Display → Graphics*.
+
 ## Tools
 
 ```bash
 node tools/shot.mjs          # build + headless screenshots of 9 viewpoints -> shots/
 node tools/shot.mjs --rest   # same, in rest-cycle lighting
-node tools/verify.mjs        # functional check of the three interactions
+node tools/verify.mjs        # movement + interaction + rest-cycle checks
 ```
 
-Both tools use the system Chrome at `/Applications/Google Chrome.app`.
+Both use the system Chrome/Edge (see above); on Windows the harness passes
+`--force_high_performance_gpu`, on macOS `--use-angle=metal`.
 
 ## Layout
 

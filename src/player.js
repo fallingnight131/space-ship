@@ -90,8 +90,9 @@ export class Player {
       if (k.has('KeyA') || k.has('ArrowLeft')) str -= 1;
       if (k.has('KeyD') || k.has('ArrowRight')) str += 1;
     }
+    // forward = (-sin, 0, -cos), right = (cos, 0, -sin)
     const sin = Math.sin(this.yaw), cos = Math.cos(this.yaw);
-    const dir = new THREE.Vector3(-sin * fwd - cos * str, 0, -cos * fwd + sin * str);
+    const dir = new THREE.Vector3(-sin * fwd + cos * str, 0, -cos * fwd - sin * str);
     if (dir.lengthSq() > 1) dir.normalize();
     const target = dir.multiplyScalar(SPEED);
     const accel = 1 - Math.exp(-dt * 11);

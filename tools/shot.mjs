@@ -1,10 +1,10 @@
 #!/usr/bin/env node
 // shot.mjs — build, serve, and screenshot the demo from fixed viewpoints.
 // Usage: node tools/shot.mjs [--skip-build] [--shots name1,name2] [--rest]
-import { spawn, execSync } from 'node:child_process';
+import { execSync } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import puppeteer from 'puppeteer';
+import { launchBrowser, startPreview } from './common.mjs';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const PORT = 5199;
@@ -34,40 +34,13 @@ if (!skipBuild) {
 }
 
 log('starting preview server…');
-const server = spawn(process.execPath, [`${ROOT}node_modules/vite/bin/vite.js`, 'preview', '--port', String(PORT), '--strictPort'], {
-  cwd: ROOT, stdio: 'pipe', detached: true,
-});
-const kill = () => { try { process.kill(-server.pid, 'SIGTERM'); } catch { /* gone */ } };
-process.on('exit', kill);
-process.on('SIGINT', () => { kill(); process.exit(1); });
+const preview = startPreview(ROOT, PORT);
+await preview.ready;
 
-// wait for the server
-await new Promise((res, rej) => {
-  let tries = 0;
-  const t = setInterval(async () => {
-    try {
-      const r = await fetch(`http://localhost:${PORT}/`);
-      if (r.ok) { clearInterval(t); res(); }
-    } catch {
-      if (++tries > 60) { clearInterval(t); rej(new Error('server never came up')); }
-    }
-  }, 250);
-});
-
-mkdirSync(`${ROOT}/shots`, { recursive: true });
+mkdirSync(`${ROOT}shots`, { recursive: true });
 
 log('launching browser…');
-const browser = await puppeteer.launch({
-  headless: true,
-  executablePath: '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
-  args: [
-    '--enable-gpu',
-    '--use-angle=metal',
-    '--enable-unsafe-webgpu',
-    '--window-size=1300,760',
-    '--hide-scrollbars',
-  ],
-});
+const browser = await launchBrowser();
 const page = await browser.newPage();
 await page.setViewport({ width: 1280, height: 720, deviceScaleFactor: 1 });
 page.on('pageerror', (e) => log(`PAGE ERROR: ${e.message}`));
@@ -88,13 +61,10 @@ const report = { glRenderer, timestamp: new Date().toISOString(), rest: restMode
 
 for (const [name, x, y, z, tx, ty, tz] of SHOTS) {
   if (only && !only.includes(name)) continue;
-  await page.evaluate(
-    (a) => window.__demo.setCam(...a),
-    [x, y, z, tx, ty, tz],
-  );
+  await page.evaluate((a) => window.__demo.setCam(...a), [x, y, z, tx, ty, tz]);
   await new Promise((r) => setTimeout(r, 450));
   const suffix = restMode ? '-rest' : '';
-  await page.screenshot({ path: `${ROOT}/shots/${name}${suffix}.png` });
+  await page.screenshot({ path: `${ROOT}shots/${name}${suffix}.png` });
   const info = await page.evaluate('window.__demo.info()');
   report.shots.push({ name, ...info });
   log(`${name}  calls=${info.calls} tris=${info.triangles}`);
@@ -105,8 +75,8 @@ await page.evaluate((a) => window.__demo.setCam(...a), SHOTS[2].slice(1));
 report.fps = await page.evaluate('window.__demo.sampleFPS(4)');
 log(`fps ≈ ${report.fps.toFixed(1)}`);
 
-writeFileSync(`${ROOT}/shots/report.json`, JSON.stringify(report, null, 2));
+writeFileSync(`${ROOT}shots/report.json`, JSON.stringify(report, null, 2));
 await browser.close();
-kill();
+preview.stop();
 log('done.');
 process.exit(0);

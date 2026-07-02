@@ -199,8 +199,8 @@ export function buildShip(scene) {
     for (let i = 0; i < nBars; i++) { m4.setPosition(0, -0.028, CZ0 + 0.15 + i * 0.095); inst.setMatrixAt(i, m4); }
     inst.castShadow = false; inst.receiveShadow = true;
     group.add(inst);
-    kit.box(M.metal, 0.05, 0.03, CL, +0.28, -0.03, CZC);
-    kit.box(M.metal, 0.05, 0.03, CL, -0.28, -0.03, CZC);
+    kit.box(M.metal, 0.05, 0.03, CL, +0.28, -0.021, CZC);
+    kit.box(M.metal, 0.05, 0.03, CL, -0.28, -0.021, CZC);
   }
 
   // --- walls (with door + porthole openings); tops overlap the chamfer line
@@ -209,23 +209,23 @@ export function buildShip(scene) {
     kit.box(M.hull, WT, y1 - y0, z1 - z0, side * (CW + WT / 2), (y0 + y1) / 2, (z0 + z1) / 2);
   }
   // port: porthole hole z[-1.83,-1.17], quarters door [0.7,1.65], bath door [5.55,6.35]
-  wallSeg(-1, CZ0, -1.83); wallSeg(-1, -1.17, 0.7); wallSeg(-1, 1.65, 5.55); wallSeg(-1, 6.35, CZ1);
+  wallSeg(-1, CZ0, -1.83); wallSeg(-1, -1.17, 0.7); wallSeg(-1, 1.65, 5.55); wallSeg(-1, 6.35, CZ1 + 0.06);
   wallSeg(-1, -1.83, -1.17, 0, 1.17); wallSeg(-1, -1.83, -1.17, 1.83, CHT);
   wallSeg(-1, 0.7, 1.65, DOOR_H, CHT); wallSeg(-1, 5.55, 6.35, DOOR_H, CHT);
   C(-CW - 0.6, CZ0, -CW, 0.7); C(-CW - 0.6, 1.65, -CW, 5.55); C(-CW - 0.6, 6.35, -CW, CZ1);
   // starboard: galley door [2.45,3.4], porthole hole z[6.97,7.63]
-  wallSeg(+1, CZ0, 2.45); wallSeg(+1, 3.4, 6.97); wallSeg(+1, 7.63, CZ1);
+  wallSeg(+1, CZ0, 2.45); wallSeg(+1, 3.4, 6.97); wallSeg(+1, 7.63, CZ1 + 0.06);
   wallSeg(+1, 6.97, 7.63, 0, 1.17); wallSeg(+1, 6.97, 7.63, 1.83, CHT);
   wallSeg(+1, 2.45, 3.4, DOOR_H, CHT);
   C(CW, CZ0, CW + 0.6, 2.45); C(CW, 3.4, CW + 0.6, CZ1);
 
   // chamfered upper corners + ceiling + kick plates
   const chamW = Math.hypot(CW - 0.75, CH2 - CH) + 0.1;
-  kit.box(M.hullB, chamW, 0.07, CL, +(CW + 0.75) / 2, (CH + CH2) / 2, CZC, { rz: Math.PI / 4 });
-  kit.box(M.hullB, chamW, 0.07, CL, -(CW + 0.75) / 2, (CH + CH2) / 2, CZC, { rz: -Math.PI / 4 });
-  kit.box(M.hullB, 1.7, 0.1, CL, 0, CH2 + 0.05, CZC);
-  kit.box(M.rubber, 0.05, 0.24, CL, +(CW - 0.01), 0.12, CZC);
-  kit.box(M.rubber, 0.05, 0.24, CL, -(CW - 0.01), 0.12, CZC);
+  kit.box(M.hullB, chamW, 0.07, CL + 0.06, +(CW + 0.75) / 2, (CH + CH2) / 2, CZC + 0.03, { rz: Math.PI / 4 });
+  kit.box(M.hullB, chamW, 0.07, CL + 0.06, -(CW + 0.75) / 2, (CH + CH2) / 2, CZC + 0.03, { rz: -Math.PI / 4 });
+  kit.box(M.hullB, 1.7, 0.1, CL + 0.06, 0, CH2 + 0.05, CZC + 0.03);
+  kit.box(M.rubber, 0.05, 0.24, CL + 0.06, +(CW - 0.01), 0.12, CZC + 0.03);
+  kit.box(M.rubber, 0.05, 0.24, CL + 0.06, -(CW - 0.01), 0.12, CZC + 0.03);
 
   // --- ribs
   for (const z of ribsZ) {
@@ -343,9 +343,9 @@ export function buildShip(scene) {
       kit.box(mat, w, h, d, x0 + dir.x * t, y, z0 + dir.z * t, { ry: yaw });
     };
     place(0.8, 1.25, WT, 2.5, 1.6, M.hull);
-    place(3.62, 1.25, WT, 2.5, 1.55, M.hull);
-    place(2.25, 0.575, WT, 1.15, 1.34, M.hull);
-    place(2.25, 2.225, WT, 0.55, 1.34, M.hull);
+    place(3.641, 1.25, WT, 2.5, 1.482, M.hull);
+    place(2.25, 0.575, WT, 1.15, 1.3, M.hull);
+    place(2.25, 2.225, WT, 0.55, 1.3, M.hull);
     place(1.62, 1.55, WT + 0.1, 0.95, 0.09, M.metal);
     place(2.88, 1.55, WT + 0.1, 0.95, 0.09, M.metal);
     place(2.25, 1.985, WT + 0.1, 0.09, 1.42, M.metal);
@@ -365,8 +365,8 @@ export function buildShip(scene) {
   // front wall + raked 3-pane viewport (hole x[-1.05,1.05] y[1.05,2.2])
   const FZ = -7.06;
   kit.box(M.hullB, 2.9, 1.05, WT, 0, 0.525, FZ);
-  kit.box(M.hullB, 0.36, 1.15, WT, -1.25, 1.625, FZ);
-  kit.box(M.hullB, 0.36, 1.15, WT, +1.25, 1.625, FZ);
+  kit.box(M.hullB, 0.4, 1.15, WT, -1.25, 1.625, FZ);
+  kit.box(M.hullB, 0.4, 1.15, WT, +1.25, 1.625, FZ);
   kit.box(M.hullB, 2.9, 0.3, WT, 0, 2.35, FZ);
   C(-1.5, FZ - 0.25, 1.5, FZ + 0.25);
   {
@@ -514,9 +514,9 @@ export function buildShip(scene) {
   kit.box(M.deck, Q.x1 - Q.x0, 0.1, Q.z1 - Q.z0, (Q.x0 + Q.x1) / 2, -0.05, (Q.z0 + Q.z1) / 2);
   kit.box(M.hullB, Q.x1 - Q.x0 + 0.3, 0.1, Q.z1 - Q.z0 + 0.3, (Q.x0 + Q.x1) / 2, Q.h + 0.05, (Q.z0 + Q.z1) / 2);
   kit.box(M.hull, WT, Q.h, Q.z1 - Q.z0 + 0.2, Q.x0 - WT / 2 + 0.01, Q.h / 2, (Q.z0 + Q.z1) / 2);
-  kit.box(M.hull, Q.x1 - Q.x0 + WT * 2, Q.h, WT, (Q.x0 + Q.x1) / 2, Q.h / 2, Q.z0 - WT / 2);
-  kit.box(M.hull, Q.x1 - Q.x0 + WT * 2, Q.h, WT, (Q.x0 + Q.x1) / 2, Q.h / 2, Q.z1 + WT / 2);
-  kit.box(M.hull, WT, Q.h - CHT, Q.z1 - Q.z0, -1.15 - WT / 2, (Q.h + CHT) / 2, (Q.z0 + Q.z1) / 2);
+  kit.box(M.hull, Q.x1 - Q.x0 + WT, Q.h, WT, (Q.x0 + Q.x1) / 2 - WT / 2, Q.h / 2, Q.z0 - WT / 2);
+  kit.box(M.hull, Q.x1 - Q.x0 + WT, Q.h, WT, (Q.x0 + Q.x1) / 2 - WT / 2, Q.h / 2, Q.z1 + WT / 2);
+  kit.box(M.hull, WT, Q.h - CHT, Q.z1 - Q.z0 + WT, -1.15 - WT / 2, (Q.h + CHT) / 2, (Q.z0 + Q.z1) / 2);
   C(Q.x0 - 0.5, Q.z0 - 0.5, Q.x0, Q.z1 + 0.5);
   C(Q.x0 - 0.5, Q.z0 - 0.5, Q.x1 + 0.6, Q.z0);
   C(Q.x0 - 0.5, Q.z1, Q.x1 + 0.6, Q.z1 + 0.5);
@@ -607,9 +607,9 @@ export function buildShip(scene) {
   kit.box(M.deck, G.x1 - G.x0, 0.1, G.z1 - G.z0, (G.x0 + G.x1) / 2, -0.05, (G.z0 + G.z1) / 2);
   kit.box(M.hullB, G.x1 - G.x0 + 0.3, 0.1, G.z1 - G.z0 + 0.3, (G.x0 + G.x1) / 2, G.h + 0.05, (G.z0 + G.z1) / 2);
   kit.box(M.hull, WT, G.h, G.z1 - G.z0 + 0.2, G.x1 + WT / 2 - 0.01, G.h / 2, (G.z0 + G.z1) / 2);
-  kit.box(M.hull, G.x1 - G.x0 + WT * 2, G.h, WT, (G.x0 + G.x1) / 2, G.h / 2, G.z0 - WT / 2);
-  kit.box(M.hull, G.x1 - G.x0 + WT * 2, G.h, WT, (G.x0 + G.x1) / 2, G.h / 2, G.z1 + WT / 2);
-  kit.box(M.hull, WT, G.h - CHT, G.z1 - G.z0, 1.15 + WT / 2, (G.h + CHT) / 2, (G.z0 + G.z1) / 2);
+  kit.box(M.hull, G.x1 - G.x0 + WT, G.h, WT, (G.x0 + G.x1) / 2 + WT / 2, G.h / 2, G.z0 - WT / 2);
+  kit.box(M.hull, G.x1 - G.x0 + WT, G.h, WT, (G.x0 + G.x1) / 2 + WT / 2, G.h / 2, G.z1 + WT / 2);
+  kit.box(M.hull, WT, G.h - CHT, G.z1 - G.z0 + WT, 1.15 + WT / 2, (G.h + CHT) / 2, (G.z0 + G.z1) / 2);
   C(G.x1, G.z0 - 0.5, G.x1 + 0.5, G.z1 + 0.5);
   C(G.x0 - 0.6, G.z0 - 0.5, G.x1 + 0.5, G.z0);
   C(G.x0 - 0.6, G.z1, G.x1 + 0.5, G.z1 + 0.5);
@@ -720,9 +720,9 @@ export function buildShip(scene) {
   kit.box(M.deck, B.x1 - B.x0, 0.1, B.z1 - B.z0, (B.x0 + B.x1) / 2, -0.05, (B.z0 + B.z1) / 2);
   kit.box(M.hullB, B.x1 - B.x0 + 0.3, 0.1, B.z1 - B.z0 + 0.3, (B.x0 + B.x1) / 2, B.h + 0.05, (B.z0 + B.z1) / 2);
   kit.box(M.hullB, WT, B.h, B.z1 - B.z0 + 0.2, B.x0 - WT / 2 + 0.01, B.h / 2, (B.z0 + B.z1) / 2);
-  kit.box(M.hullB, B.x1 - B.x0 + WT * 2, B.h, WT, (B.x0 + B.x1) / 2, B.h / 2, B.z0 - WT / 2);
-  kit.box(M.hullB, B.x1 - B.x0 + WT * 2, B.h, WT, (B.x0 + B.x1) / 2, B.h / 2, B.z1 + WT / 2);
-  kit.box(M.hull, WT, 2.5 - CHT, B.z1 - B.z0, -1.15 - WT / 2, (2.5 + CHT) / 2, (B.z0 + B.z1) / 2);
+  kit.box(M.hullB, B.x1 - B.x0 + WT, B.h, WT, (B.x0 + B.x1) / 2 - WT / 2, B.h / 2, B.z0 - WT / 2);
+  kit.box(M.hullB, B.x1 - B.x0 + WT, B.h, WT, (B.x0 + B.x1) / 2 - WT / 2, B.h / 2, B.z1 + WT / 2);
+  kit.box(M.hull, WT, 2.5 - CHT, B.z1 - B.z0 + WT, -1.15 - WT / 2, (2.5 + CHT) / 2, (B.z0 + B.z1) / 2);
   C(B.x0 - 0.5, B.z0 - 0.5, B.x0, B.z1 + 0.5);
   C(B.x0 - 0.5, B.z0 - 0.6, B.x1 + 0.6, B.z0);
   C(B.x0 - 0.5, B.z1, B.x1 + 0.6, B.z1 + 0.5);
