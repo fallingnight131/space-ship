@@ -1,5 +1,4 @@
-// interact.js — center-screen raycast against the three interactables,
-// hover highlight + prompt, and the three little rituals (sleep/eat/refresh).
+// interact.js — center-screen raycast, shared feedback and data-driven actions.
 import * as THREE from 'three';
 
 const REACH = 2.7;
@@ -16,10 +15,22 @@ export class Interactions {
     this.hover = null;
     this.busy = false;
     this.meshIndex = new Map();
+    this.instanceIndex = new Map();
+    this.baseEmissive = new Map();
     for (const item of this.items) {
-      for (const m of item.meshes) this.meshIndex.set(m, item);
+      for (const m of item.meshes) {
+        if (item.instanceId == null) {
+          this.meshIndex.set(m, item);
+        } else {
+          if (!this.instanceIndex.has(m)) this.instanceIndex.set(m, new Map());
+          this.instanceIndex.get(m).set(item.instanceId, item);
+        }
+      }
+      for (const m of item.mats || []) {
+        if (!this.baseEmissive.has(m)) this.baseEmissive.set(m, m.emissiveIntensity || 0);
+      }
     }
-    this.allMeshes = this.items.flatMap((i) => i.meshes);
+    this.allMeshes = [...new Set(this.items.flatMap((i) => i.meshes))];
 
     document.addEventListener('keydown', (e) => {
       if (e.code === 'KeyE' && this.hover && !this.busy && this.player.locked) {
@@ -34,12 +45,19 @@ export class Interactions {
     } else {
       this.ray.setFromCamera(new THREE.Vector2(0, 0), this.camera);
       const hits = this.ray.intersectObjects(this.allMeshes, false);
-      this.setHover(hits.length ? this.meshIndex.get(hits[0].object) : null);
+      if (!hits.length) {
+        this.setHover(null);
+      } else {
+        const hit = hits[0];
+        const instances = this.instanceIndex.get(hit.object);
+        this.setHover(instances ? instances.get(hit.instanceId) : this.meshIndex.get(hit.object));
+      }
     }
     // ease highlight glows
     for (const item of this.items) {
-      const target = item === this.hover ? 0.33 : 0;
-      for (const m of item.mats) {
+      for (const m of item.mats || []) {
+        const base = this.baseEmissive.get(m) || 0;
+        const target = base + (item === this.hover ? 0.45 : 0);
         m.emissiveIntensity += (target - m.emissiveIntensity) * Math.min(1, dt * 10);
       }
     }
@@ -48,19 +66,39 @@ export class Interactions {
   setHover(item) {
     if (item === this.hover) return;
     this.hover = item;
-    this.hud.setPrompt(item ? item.label : null);
+    const label = item && (typeof item.label === 'function' ? item.label() : item.label);
+    this.hud.setPrompt(label || null);
   }
 
   async run(item) {
     this.busy = true;
     this.hud.setPrompt(null);
+    this.hover = null;
+    this.playFeedback();
     try {
-      if (item.id === 'bed') await this.sleep();
+      if (item.action) await item.action({ hud: this.hud, lighting: this.lighting, player: this.player });
+      else if (item.id === 'bed') await this.sleep();
       else if (item.id === 'galley') await this.eat();
       else if (item.id === 'bath') await this.refresh();
     } finally {
       this.busy = false;
     }
+  }
+
+  playFeedback() {
+    try {
+      this.audio ||= new (window.AudioContext || window.webkitAudioContext)();
+      const now = this.audio.currentTime;
+      const osc = this.audio.createOscillator();
+      const gain = this.audio.createGain();
+      osc.type = 'square';
+      osc.frequency.setValueAtTime(760, now);
+      osc.frequency.exponentialRampToValueAtTime(420, now + 0.055);
+      gain.gain.setValueAtTime(0.025, now);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.07);
+      osc.connect(gain).connect(this.audio.destination);
+      osc.start(now); osc.stop(now + 0.075);
+    } catch { /* audio feedback is optional */ }
   }
 
   async sleep() {

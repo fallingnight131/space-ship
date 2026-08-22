@@ -57,6 +57,12 @@
     #status .dim { color: var(--teal-dim); }
     #status .amber { color: var(--orange); text-shadow: 0 0 6px rgba(240,138,60,0.45); }
 
+    #quality {
+      position: absolute; right: 20px; top: 18px;
+      font-size: 10px; letter-spacing: 1.4px; color: var(--teal-dim);
+      opacity: 0.72;
+    }
+
     #toast {
       position: absolute; left: 50%; bottom: 17%; transform: translateX(-50%);
       font-size: 15px; letter-spacing: 3px; color: #ffe8c8;
@@ -99,6 +105,7 @@
     <div id="crosshair"></div>
     <div id="prompt"><span class="key">E</span><span id="prompt-text">SLEEP</span></div>
     <div id="status"></div>
+    <div id="quality"></div>
     <div id="toast"></div>
   </div>
   <div id="fade"></div>
@@ -106,7 +113,7 @@
     <h1>SS VAGRANT</h1>
     <div class="sub">LIGHT FREIGHTER &mdash; DECK A &mdash; CRUISE CONFIG</div>
     <div class="go">CLICK TO BOARD</div>
-    <div class="keys">WASD MOVE &nbsp;&middot;&nbsp; MOUSE LOOK &nbsp;&middot;&nbsp; E INTERACT &nbsp;&middot;&nbsp; ESC RELEASE</div>
+    <div class="keys">WASD MOVE &nbsp;&middot;&nbsp; MOUSE LOOK &nbsp;&middot;&nbsp; E INTERACT &nbsp;&middot;&nbsp; F2 QUALITY &nbsp;&middot;&nbsp; ESC RELEASE</div>
   </div>
   <script type="module" src="/src/main.js"></script>
 </body>

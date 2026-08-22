@@ -10,6 +10,7 @@ export class Hud {
       toast: document.getElementById('toast'),
       fade: document.getElementById('fade'),
       boot: document.getElementById('boot'),
+      quality: document.getElementById('quality'),
     };
     // ship clock: minutes since 00:00, day 1 at 07:42
     this.minutes = 7 * 60 + 42;
@@ -51,6 +52,8 @@ export class Hud {
   hideBoot() { this.el.boot.classList.add('off'); }
   showBoot() { this.el.boot.classList.remove('off'); }
 
+  setQuality(label) { this.el.quality.textContent = `F2 // ${label}`; }
+
   addHours(h) {
     this.minutes += h * 60;
     while (this.minutes >= 24 * 60) { this.minutes -= 24 * 60; this.day += 1; }
@@ -80,7 +83,7 @@ export class Hud {
     const e = this.energy, hy = this.hygiene;
     this.el.status.innerHTML =
       `<span class="dim">SS VAGRANT &nbsp;//&nbsp; DAY ${this.day} &nbsp;//&nbsp;</span> ${hh}:${mm} <span class="dim">SHIP TIME</span><br>` +
-      `<span class="dim">DRIVE</span> CRUISE &nbsp; <span class="dim">O2</span> 98% &nbsp; ` +
+      `<span class="dim">DRIVE</span> ${this.drive || 'CRUISE'} &nbsp; <span class="dim">O2</span> 98% &nbsp; ` +
       `<span class="dim">ENERGY</span> <span${e < 30 ? ' class="amber"' : ''}>${bar(e)}</span> &nbsp; ` +
       `<span class="dim">HYG</span> <span${hy < 30 ? ' class="amber"' : ''}>${bar(hy)}</span>`;
     this.statusDirty = false;

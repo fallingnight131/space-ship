@@ -105,3 +105,39 @@ every frame (mutate tables or remove lights, never set intensity), and
 - **GPU selection**: renderer already requests `high-performance`; now logs
   `[vagrant] GPU: …` at boot; harness passes `--force_high_performance_gpu`
   on Windows; README documents the Windows graphics-settings fallback.
+
+### it-7 — temporal surface stability (2026-08-20)
+
+- Reproduced the remaining surface shimmer with a fixed-camera consecutive-frame
+  test: quarters/galley/bathroom each changed across roughly 53%–56% of pixels.
+  The cause was the full-screen film-grain hash changing at 13.7× time with a
+  4.5% amplitude, making static panels look like they were z-fighting.
+- Grain is now temporally stable and reduced to 1.8%. The bathroom mirror was
+  moved from a 0.5 mm to a 12.5 mm frame-face gap, and decals now use explicit
+  polygon-offset units as additional protection against shallow-angle depth
+  collisions.
+- Added `tools/flicker-check.mjs`: all three indoor views now report 0.000 mean
+  channel delta and 0.00% changed pixels with intentional particles excluded.
+  Full functional verification passes 11/11; screenshot review passes; measured
+  215 fps on an RTX 4060 Laptop GPU with 239 max draw calls and ~87k triangles.
+- Movement checks now use fixed simulation steps, removing a false first-sample
+  failure caused by browser/GPU startup work consuming the wall-clock test window.
+
+### it-8 — adaptive quality + ship controls (2026-08-20)
+
+- Added Auto / Performance / Balanced / Cinematic profiles, selectable with F2.
+  Auto targets a stable frame rate by changing DPR within conservative bounds;
+  profiles also control GTAO samples, bloom and dynamic shadows. The active mode
+  and scale are visible in the upper-right HUD and available to the test harness.
+- Generalized the interaction layer from three hard-coded actions to data-driven
+  callbacks with dynamic labels and synthesized UI-click feedback.
+- Added five ship-system interactions: quarters and bathroom sliding-door
+  controls, duty/rest lighting control, cockpit autopilot and engineering-core
+  diagnostics. Sliding doors animate and update collision bounds as they move.
+- Batched all new control buttons into one instanced draw while retaining
+  per-instance raycast identity. This reduced the new controls' worst-view cost
+  from 26 additional cinematic-pass calls to 12.
+- Expanded browser verification to 21 checks, including new-control hover labels,
+  door animation/collision, lighting, drive status, diagnostics and quality
+  switching. All pass. Static-scene temporal stability remains 0.000 mean delta;
+  cinematic screenshots pass at ~230 fps on the RTX 4060 Laptop GPU.

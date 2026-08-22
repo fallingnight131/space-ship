@@ -132,6 +132,8 @@ export function buildShip(scene) {
   const lights = [];       // {light, day:{i,c}, rest:{i,c}}
   const emisModes = [];    // {mat, day, rest}
   const pulses = [];       // {mat, base, amp, speed, phase}
+  const mechanisms = [];   // animated doors and other stateful props
+  const interactionButtons = [];
   const louverTex = makeLouver();
   const hazardTex = makeHazardStripes();
 
@@ -154,7 +156,8 @@ export function buildShip(scene) {
   function decal(texture, w, h, x, y, z, o = {}) {
     const m = new THREE.MeshStandardMaterial({
       map: texture, transparent: true, alphaTest: o.alphaTest ?? 0.15,
-      roughness: 0.75, metalness: 0.1, polygonOffset: true, polygonOffsetFactor: -2,
+      roughness: 0.75, metalness: 0.1, polygonOffset: true,
+      polygonOffsetFactor: -2, polygonOffsetUnits: -2,
       side: THREE.DoubleSide,
     });
     const mesh = new THREE.Mesh(new THREE.PlaneGeometry(w, h), m);
@@ -176,6 +179,9 @@ export function buildShip(scene) {
     scr.position.set(x, y, z); scr.rotation.y = ry;
     group.add(scr);
     return scr;
+  }
+  function interactionButton({ id, label, x, y, z, size = [0.045, 0.18, 0.13], action, getState }) {
+    interactionButtons.push({ id, label, x, y, z, size, action, getState });
   }
 
   // ================================================================
@@ -310,15 +316,42 @@ export function buildShip(scene) {
   doorFrame(+CW, 2.925, 0.95, DOOR_H, 'x');
   doorFrame(-CW, 5.95, 0.8, DOOR_H, 'x');
 
-  function pocketDoor(x, zFrom, zTo, open) {
-    const w = (zTo - zFrom) * (1 - open);
-    if (w < 0.05) return;
-    kit.box(M.hullB, 0.06, DOOR_H - 0.05, w, x, DOOR_H / 2, zFrom + w / 2);
-    kit.box(M.metalDark, 0.08, DOOR_H - 0.4, 0.05, x, DOOR_H / 2, zFrom + w - 0.02);
-    C(x - 0.08, zFrom, x + 0.08, zFrom + w);
+  function pocketDoor({ id, name, x, zFrom, zTo, open, controlZ }) {
+    const width = zTo - zFrom;
+    const mesh = new THREE.Mesh(new THREE.BoxGeometry(0.06, DOOR_H - 0.05, width), M.hullB);
+    mesh.position.set(x, DOOR_H / 2, zFrom + width / 2);
+    mesh.castShadow = mesh.receiveShadow = true;
+    group.add(mesh);
+
+    const collider = { minX: x - 0.08, maxX: x + 0.08, minZ: zFrom, maxZ: zTo, enabled: true };
+    colliders.push(collider);
+    const door = { t: open, target: open };
+    const sync = () => {
+      mesh.position.z = zFrom + width / 2 - width * door.t;
+      collider.maxZ = zTo - width * door.t;
+      collider.enabled = collider.maxZ - collider.minZ > 0.055;
+    };
+    sync();
+    mechanisms.push((dt) => {
+      door.t += (door.target - door.t) * (1 - Math.exp(-dt * 5.5));
+      if (Math.abs(door.target - door.t) < 0.001) door.t = door.target;
+      sync();
+    });
+
+    interactionButton({
+      id,
+      label: () => `${door.target > 0.5 ? 'CLOSE' : 'OPEN'} ${name} DOOR`,
+      x: x + (x < 0 ? 0.08 : -0.08), y: 1.28, z: controlZ,
+      action: ({ hud }) => {
+        door.target = door.target > 0.5 ? 0 : 1;
+        hud.toast(`${name} DOOR // ${door.target ? 'OPENING' : 'CLOSING'}`, 1800);
+      },
+      getState: () => ({ open: door.t, target: door.target, blocked: collider.enabled }),
+    });
+    return door;
   }
-  pocketDoor(-CW, 0.7, 1.65, 0.8);
-  pocketDoor(-CW, 5.55, 6.35, 0.5);
+  pocketDoor({ id: 'quarters-door', name: 'QUARTERS', x: -CW, zFrom: 0.7, zTo: 1.65, open: 0.8, controlZ: 1.78 });
+  pocketDoor({ id: 'bath-door', name: 'BATH', x: -CW, zFrom: 5.55, zTo: 6.35, open: 0.5, controlZ: 6.47 });
 
   // ================================================================
   // COCKPIT  z[-7.6,-2.8]
@@ -428,6 +461,20 @@ export function buildShip(scene) {
   buttons(mR, 3, 2, 0.18, 0.05);
   buttons(mL, 4, 2, 0.24, 0.0);
   buttons(mC, 8, 1, -0.2, 0.2, 0.052);
+  {
+    let autopilot = false;
+    interactionButton({
+      id: 'autopilot',
+      label: () => autopilot ? 'DISENGAGE AUTOPILOT' : 'ENGAGE AUTOPILOT',
+      x: 0, y: 0.69, z: -5.02, size: [0.14, 0.025, 0.1],
+      action: ({ hud }) => {
+        autopilot = !autopilot;
+        hud.drive = autopilot ? 'AUTOPILOT' : 'CRUISE';
+        hud.statusDirty = true;
+        hud.toast(autopilot ? 'AUTOPILOT // COURSE LOCKED' : 'AUTOPILOT // MANUAL CRUISE', 2200);
+      },
+    });
+  }
   for (let i = 0; i < 5; i++) {
     kit.boxM(M.orange, 0.028, 0.05, 0.014,
       new THREE.Matrix4().multiplyMatrices(mL, kit.mat4(-0.4 + i * 0.06, 0.05, 0.14, 0.5, 0, 0)));
@@ -598,6 +645,16 @@ export function buildShip(scene) {
   kit.box(M.stripWarm, 0.8, 0.02, 0.5, -2.65, Q.h - 0.048, 2.5);
   addLight(new THREE.PointLight(0xffe0c0, 3.4, 6, 2), { i: 3.4, c: 0xffe0c0 }, { i: 0.18, c: 0x4a5f8a })
     .position.set(-2.65, Q.h - 0.35, 2.5);
+  interactionButton({
+    id: 'light-control',
+    label: () => lighting.mode === 'day' ? 'DIM SHIP LIGHTS' : 'RESTORE SHIP LIGHTS',
+    x: -1.31, y: 1.38, z: 1.86,
+    action: ({ hud }) => {
+      const rest = lighting.mode === 'day';
+      lighting.setMode(rest ? 'rest' : 'day', 1.2);
+      hud.toast(rest ? 'LIGHTING // REST CYCLE' : 'LIGHTING // DUTY CYCLE', 2200);
+    },
+  });
   decal(makeLabel('CREW QTRS', { w: 280, h: 52 }), 0.4, 0.075, -CW + 0.02, 2.24, 1.175, { ry: Math.PI / 2 });
 
   // ================================================================
@@ -761,7 +818,9 @@ export function buildShip(scene) {
   // mirror + light bar + extras
   {
     const mir = new THREE.Mesh(new THREE.PlaneGeometry(0.42, 0.56), M.mirror);
-    mir.position.set(-2.35, 1.52, 5.443);
+    // Keep a real depth gap from the frame face. The old 0.5 mm separation
+    // fell inside depth-buffer precision at oblique viewing angles.
+    mir.position.set(-2.35, 1.52, 5.455);
     group.add(mir);
     kit.box(M.metal, 0.5, 0.64, 0.035, -2.35, 1.52, 5.425);
   }
@@ -801,6 +860,15 @@ export function buildShip(scene) {
   }
   addLight(new THREE.PointLight(0xff8038, 1.3, 3.4, 2), { i: 1.3, c: 0xff8038 }, { i: 1.3, c: 0xff8038 })
     .position.set(0, 1.5, CZ1 - 0.5);
+  interactionButton({
+    id: 'engineering-diagnostic', label: 'RUN ENGINE DIAGNOSTIC',
+    x: 0.56, y: 1.22, z: CZ1 - 0.105, size: [0.15, 0.18, 0.025],
+    action: async ({ hud }) => {
+      hud.toast('ENGINE CORE // DIAGNOSTIC RUNNING', 1100);
+      await new Promise((resolve) => setTimeout(resolve, 900));
+      hud.toast('ENGINE CORE // NOMINAL · 97.4%', 2600);
+    },
+  });
   decal(makeLabel('ENGINEERING', { w: 320, h: 48, color: '#e8b46a' }), 0.52, 0.078, 0, 2.3, CZ1 - 0.09, {});
   decal(hazardTex, 1.2, 0.13, 0, 0.09, CZ1 - 0.09, {});
   for (const [px, pc] of [[-0.85, M.metal], [-0.68, M.orange], [0.8, M.metalDark]]) {
@@ -1005,7 +1073,35 @@ export function buildShip(scene) {
       }
       pos.needsUpdate = true;
     }
+    for (const updateMechanism of mechanisms) updateMechanism(dt);
     lighting.update(dt);
+  }
+
+  // All control buttons share one draw call. Raycasting still resolves the
+  // individual instance so each control keeps its own label and action.
+  if (interactionButtons.length) {
+    const mat = M.ledTeal.clone();
+    mat.emissiveIntensity = 1.15;
+    const inst = new THREE.InstancedMesh(
+      new THREE.BoxGeometry(1, 1, 1), mat, interactionButtons.length,
+    );
+    const matrix = new THREE.Matrix4();
+    for (let i = 0; i < interactionButtons.length; i++) {
+      const def = interactionButtons[i];
+      matrix.compose(
+        new THREE.Vector3(def.x, def.y, def.z),
+        new THREE.Quaternion(),
+        new THREE.Vector3(...def.size),
+      );
+      inst.setMatrixAt(i, matrix);
+      interactables.push({
+        id: def.id, label: def.label, meshes: [inst], mats: [],
+        action: def.action, getState: def.getState, instanceId: i,
+      });
+    }
+    inst.instanceMatrix.needsUpdate = true;
+    inst.castShadow = inst.receiveShadow = true;
+    group.add(inst);
   }
 
   kit.build(group);

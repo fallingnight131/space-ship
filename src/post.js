@@ -1,5 +1,5 @@
 // post.js — the render stack that sells the look: MSAA render target,
-// GTAO, bloom, ACES tone mapping, then film grain + vignette on top.
+// GTAO, bloom, ACES tone mapping, then stable grain + vignette on top.
 import * as THREE from 'three';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
@@ -11,8 +11,7 @@ import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 const GrainVignetteShader = {
   uniforms: {
     tDiffuse: { value: null },
-    uTime: { value: 0 },
-    uGrain: { value: 0.045 },
+    uGrain: { value: 0.018 },
     uVignette: { value: 0.36 },
   },
   vertexShader: /* glsl */`
@@ -25,7 +24,6 @@ const GrainVignetteShader = {
   fragmentShader: /* glsl */`
     varying vec2 vUv;
     uniform sampler2D tDiffuse;
-    uniform float uTime;
     uniform float uGrain;
     uniform float uVignette;
     float hash(vec2 p) {
@@ -33,8 +31,11 @@ const GrainVignetteShader = {
     }
     void main() {
       vec4 col = texture2D(tDiffuse, vUv);
-      // film grain (luminance-weighted so shadows crawl more than highlights)
-      float g = hash(vUv * vec2(1920.0, 1080.0) + fract(uTime * 13.7) * 100.0) - 0.5;
+      // Screen-space grain stays temporally stable. Animating this hash every
+      // frame made otherwise static panels crawl by 4–6 RGB levels, which read
+      // as geometry/z-fighting during play. The lower amplitude keeps texture
+      // in broad gradients without reintroducing shimmer.
+      float g = hash(vUv * vec2(1920.0, 1080.0)) - 0.5;
       float lum = dot(col.rgb, vec3(0.299, 0.587, 0.114));
       col.rgb += g * uGrain * (1.0 - lum * 0.6);
       // vignette
@@ -85,9 +86,16 @@ export function buildPost(renderer, scene, camera) {
     composer,
     bloom,
     gtao,
-    render(dt, time) {
-      grain.uniforms.uTime.value = time;
+    render(dt) {
       composer.render(dt);
+    },
+    setQuality(profile, updateKernel = false) {
+      gtao.enabled = profile.gtao;
+      gtao.blendIntensity = profile.aoIntensity;
+      bloom.strength = profile.bloom;
+      if (updateKernel && profile.gtao) {
+        gtao.updateGtaoMaterial({ samples: profile.gtaoSamples });
+      }
     },
     setSize(width, height, pixelRatio) {
       const W = width * pixelRatio, H = height * pixelRatio;

@@ -6,6 +6,7 @@ import { buildPost } from './post.js';
 import { Player } from './player.js';
 import { Interactions } from './interact.js';
 import { Hud } from './hud.js';
+import { QualityController } from './quality.js';
 
 const params = new URLSearchParams(location.search);
 const SHOT_MODE = params.has('shot');
@@ -68,6 +69,7 @@ const interactions = new Interactions({
   camera, interactables: ship.interactables, hud, lighting: ship.lighting, player,
 });
 const post = buildPost(renderer, scene, camera);
+const quality = new QualityController({ renderer, post, space, hud, shotMode: SHOT_MODE });
 
 // boot overlay → pointer lock
 document.getElementById('boot').addEventListener('click', () => player.lock());
@@ -97,6 +99,7 @@ function frame() {
   interactions.update(dt);
   hud.tick(dt);
   post.render(dt, time);
+  quality.tick(dt);
   frames++;
   fpsWindow.push(performance.now());
   if (fpsWindow.length > 240) fpsWindow.shift();
@@ -106,8 +109,7 @@ renderer.setAnimationLoop(frame);
 window.addEventListener('resize', () => {
   camera.aspect = window.innerWidth / window.innerHeight;
   camera.updateProjectionMatrix();
-  renderer.setSize(window.innerWidth, window.innerHeight);
-  post.setSize(window.innerWidth, window.innerHeight, renderer.getPixelRatio());
+  quality.resize();
 });
 
 // ------------------------------------------------------------ debug hooks ----
@@ -127,6 +129,8 @@ window.__demo = {
       triangles: renderer.info.render.triangles,
       geometries: renderer.info.memory.geometries,
       textures: renderer.info.memory.textures,
+      pixelRatio: renderer.getPixelRatio(),
+      quality: quality.mode,
     };
   },
   sampleFPS(seconds = 3) {
@@ -139,10 +143,25 @@ window.__demo = {
     const item = ship.interactables.find((i) => i.id === id);
     if (item) interactions.run(item);
   },
+  interactionLabel(id) {
+    const item = ship.interactables.find((i) => i.id === id);
+    return item ? (typeof item.label === 'function' ? item.label() : item.label) : null;
+  },
+  interactionState(id) {
+    const item = ship.interactables.find((i) => i.id === id);
+    return item && item.getState ? item.getState() : null;
+  },
+  setQuality(mode) { quality.setMode(mode); },
   scene,
   post,
+  quality,
   player,
-  hoverLabel: () => (interactions.hover ? interactions.hover.label : null),
+  hoverLabel: () => {
+    if (!interactions.hover) return null;
+    return typeof interactions.hover.label === 'function'
+      ? interactions.hover.label()
+      : interactions.hover.label;
+  },
   lightT: () => ship.lighting.t,
   toastText: () => document.getElementById('toast').textContent,
   forceHoverCheck() {

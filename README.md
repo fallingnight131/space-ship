@@ -7,11 +7,22 @@ PBR maps, kit-bashed primitive geometry, shader planet and starfield.
 ## Run
 
 ```bash
+nvm install
+nvm use
 npm install
 npm run dev        # then open http://localhost:5173 and click to board
 ```
 
-WASD move · mouse look · **E** interact (bed / galley cooktop / bathroom sink) · ESC releases the pointer.
+WASD move · mouse look · **E** interact · **F2** cycles quality profiles · ESC releases the pointer.
+
+Interactive controls include the bed, galley cooktop, bathroom sink, quarters
+and bathroom sliding doors, ship-lighting control, cockpit autopilot and the
+engineering diagnostic panel. Controls use the same center-screen prompt and
+provide visual, HUD and synthesized audio feedback.
+
+Quality defaults to adaptive balanced mode. F2 cycles Auto, Performance,
+Balanced and Cinematic; Auto adjusts render resolution conservatively while
+keeping the selected material, lighting and post-processing look intact.
 
 ## Windows / Linux
 
@@ -35,6 +46,7 @@ set your browser to "High performance" under
 node tools/shot.mjs          # build + headless screenshots of 9 viewpoints -> shots/
 node tools/shot.mjs --rest   # same, in rest-cycle lighting
 node tools/verify.mjs        # movement + interaction + rest-cycle checks
+node tools/flicker-check.mjs # fixed-camera consecutive-frame stability check
 ```
 
 Both use the system Chrome/Edge (see above); on Windows the harness passes
@@ -45,6 +57,7 @@ Both use the system Chrome/Edge (see above); on Windows the harness passes
 `src/textures.js` canvas texture factory · `src/ship.js` interior + lighting rig ·
 `src/space.js` starfield/planet/nebulae · `src/player.js` controls + collision ·
 `src/interact.js` raycast interactions · `src/post.js` GTAO/bloom/ACES/grain ·
-`src/hud.js` DOM overlay · `src/main.js` assembly.
+`src/hud.js` DOM overlay · `src/quality.js` adaptive quality profiles ·
+`src/main.js` assembly.
 
 See `PROGRESS.md` for the build log.

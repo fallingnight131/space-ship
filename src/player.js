@@ -56,6 +56,7 @@ export class Player {
     for (let iter = 0; iter < 3; iter++) {
       let pushed = false;
       for (const c of this.colliders) {
+        if (c.enabled === false) continue;
         const cx = THREE.MathUtils.clamp(p.x, c.minX, c.maxX);
         const cz = THREE.MathUtils.clamp(p.z, c.minZ, c.maxZ);
         const dx = p.x - cx, dz = p.z - cz;
